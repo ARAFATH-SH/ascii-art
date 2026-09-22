@@ -26,7 +26,7 @@ The project also supports the reverse workflow: converting an existing ASCII art
 ---
 
 
-# 🔄 How It Works
+# How It Works
 
 The main image-to-ASCII workflow is:
 
@@ -67,7 +67,7 @@ The main image-to-ASCII workflow is:
 
 ---
 
-# 🖼️ Image to ASCII
+# Image to ASCII
 
 The first part of the application converts an image into ASCII characters.
 
@@ -127,7 +127,7 @@ The grayscale values are then used by the ASCII conversion algorithm.
 
 ---
 
-# 🔍 3×3 Pattern Matching
+# 3×3 Pattern Matching
 
 The main feature of this project is its **3×3 pattern-matching algorithm**.
 
@@ -249,7 +249,7 @@ A smaller width produces a more compact result.
 
 ---
 
-# 💾 Save ASCII Art to a Text File
+# Save ASCII Art to a Text File
 
 Use the `--output` option:
 
@@ -277,7 +277,7 @@ art.txt
 
 ---
 
-# 🖼️ ASCII Text to Image
+# ASCII Text to Image
 
 An existing ASCII text file can be rendered into an image.
 
@@ -329,7 +329,7 @@ The generated image uses a fixed font and renders the ASCII characters onto an i
 
 ---
 
-# ⚙️ Command-Line Options
+# Command-Line Options
 
 | Option | Description | Default |
 |--------|-------------|---------|
@@ -339,7 +339,7 @@ The generated image uses a fixed font and renders the ASCII characters onto an i
 
 ---
 
-# 🤝 Contributing
+# Contributing
 
 Contributions are welcome.
 
