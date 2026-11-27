@@ -1,0 +1,11 @@
+.git
+.gitignore
+*.png
+*.jpg
+*.jpeg
+*.txt
+!testdata/sample.PNG
+bin/
+ascii-art
+.dockerignore
+Dockerfile

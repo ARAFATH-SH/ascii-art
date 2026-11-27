@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ASCII Art Generator</title>
+  <meta name="description" content="A minimalist Go-powered ASCII art generator with 3x3 pattern matching and ASCII-to-Image rendering.">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚡</text></svg>">
+</head>
+<body>
+
+  <!-- Navigation: Deep Black -->
+  <nav class="navbar" role="navigation" aria-label="Main Navigation">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <span class="brand-glyph">[#]</span>
+        <span class="brand-title">ASCII<strong>ART</strong></span>
+      </div>
+
+      <div class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="tab-img-to-ascii" role="tab" aria-selected="true">
+          <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+          Image to ASCII
+        </button>
+        <button class="nav-tab" data-tab="tab-ascii-to-img" role="tab" aria-selected="false">
+          <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="4 7 4 4 20 4 20 7"></polyline>
+            <line x1="9" y1="20" x2="15" y2="20"></line>
+            <line x1="12" y1="4" x2="12" y2="20"></line>
+          </svg>
+          ASCII to Image
+        </button>
+        <button class="nav-tab" data-tab="tab-about" role="tab" aria-selected="false">
+          <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          About & Docs
+        </button>
+      </div>
+
+      <div class="nav-actions">
+        <span class="status-indicator" title="Service status: Active">
+          <span class="status-dot"></span>
+          <span class="status-text">Server Active</span>
+        </span>
+        <a href="https://github.com" target="_blank" rel="noopener noreferrer" class="nav-github-link" title="Source Code">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Workspace: Pure White Background -->
+  <main class="main-content">
+
+    <!-- TAB 1: IMAGE TO ASCII -->
+    <section id="tab-img-to-ascii" class="tab-panel active">
+      <div class="panel-layout">
+        
+        <!-- Left Column: Controls & Upload -->
+        <aside class="controls-column">
+          <div class="card">
+            <h2 class="card-title">Upload Image</h2>
+            <p class="card-subtitle">Drop your image here or select from files</p>
+
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="imageInput" accept="image/png, image/jpeg, image/jpg, image/webp, image/gif" class="file-input">
+              <div class="dropzone-content" id="dropzoneContent">
+                <svg class="upload-icon" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                  <polyline points="17 8 12 3 7 8"></polyline>
+                  <line x1="12" y1="3" x2="12" y2="15"></line>
+                </svg>
+                <p class="dropzone-text"><strong>Click to upload</strong> or drag & drop</p>
+                <p class="dropzone-hint">PNG, JPG, WEBP or GIF</p>
+              </div>
+
+              <!-- Upload preview -->
+              <div class="dropzone-preview hidden" id="dropzonePreview">
+                <img id="previewThumbnail" alt="Image preview" src="">
+                <div class="preview-meta">
+                  <span id="previewName" class="preview-filename">image.png</span>
+                  <span id="previewDim" class="preview-size">0 × 0</span>
+                </div>
+                <button type="button" id="removeFileBtn" class="btn-icon-danger" title="Remove image">&times;</button>
+              </div>
+            </div>
+
+            <!-- Quick Sample Trigger -->
+            <div class="sample-row">
+              <span class="sample-label">Want a quick test?</span>
+              <button type="button" id="loadSampleBtn" class="btn-sample">Try Sample Image</button>
+            </div>
+          </div>
+
+          <!-- Configuration Card -->
+          <div class="card">
+            <h2 class="card-title">Settings</h2>
+
+            <!-- Output Width -->
+            <div class="form-group">
+              <div class="label-row">
+                <label for="widthRange">Output Width (Characters)</label>
+                <div class="width-input-wrap">
+                  <input type="number" id="widthInput" min="20" max="2500" value="100" class="width-number-input">
+                  <span class="width-unit">chars</span>
+                </div>
+              </div>
+              <input type="range" id="widthRange" min="20" max="2500" step="10" value="100" class="range-slider">
+              <div class="preset-buttons">
+                <button type="button" class="btn-preset" data-width="80">80</button>
+                <button type="button" class="btn-preset" data-width="200">200</button>
+                <button type="button" class="btn-preset" data-width="500">500 (HD)</button>
+                <button type="button" class="btn-preset" data-width="1200">1200 (2K)</button>
+                <button type="button" class="btn-preset" data-width="2500">2500 (Max)</button>
+              </div>
+            </div>
+
+            <!-- Algorithm Mode -->
+            <div class="form-group">
+              <label>Conversion Algorithm</label>
+              <div class="radio-cards">
+                <label class="radio-card">
+                  <input type="radio" name="convertMode" value="patterns" checked>
+                  <div class="radio-card-body">
+                    <span class="radio-title">3×3 Pattern Matching</span>
+                    <span class="radio-desc">Uses shape & edge convolution matching</span>
+                  </div>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="convertMode" value="density">
+                  <div class="radio-card-body">
+                    <span class="radio-title">Grayscale Density</span>
+                    <span class="radio-desc">Classic brightness ramp character mapping</span>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Invert colors -->
+            <div class="form-group">
+              <label class="checkbox-label">
+                <input type="checkbox" id="invertColors">
+                <span>Invert brightness (White / Black)</span>
+              </label>
+            </div>
+
+            <!-- Generate Action -->
+            <button type="button" id="generateBtn" class="btn-primary" disabled>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polygon points="5 3 19 12 5 21 5 3"></polygon>
+              </svg>
+              Generate ASCII Art
+            </button>
+          </div>
+        </aside>
+
+        <!-- Right Column: Output Workspace -->
+        <section class="output-column">
+          <div class="card viewer-card">
+            <div class="viewer-header">
+              <div class="viewer-info">
+                <h2 class="card-title">ASCII Output</h2>
+                <div class="viewer-stats" id="viewerStats">
+                  <span class="stat-pill" id="statDims">0 × 0 chars</span>
+                  <span class="stat-pill" id="statChars">0 characters</span>
+                  <span class="stat-pill" id="statTime">0 ms</span>
+                </div>
+              </div>
+
+              <!-- Toolbar -->
+              <div class="viewer-toolbar">
+                <div class="btn-group" title="Adjust font size">
+                  <button type="button" id="fontFitBtn" class="btn-tool active" title="Fit to browser window width">Fit</button>
+                  <button type="button" id="fontDecBtn" class="btn-tool" title="Decrease font size">A-</button>
+                  <button type="button" id="fontResetBtn" class="btn-tool" title="Reset font size">100%</button>
+                  <button type="button" id="fontIncBtn" class="btn-tool" title="Increase font size">A+</button>
+                </div>
+
+                <div class="btn-group" title="Viewer theme">
+                  <button type="button" id="themeWhiteBtn" class="btn-tool active" title="Light paper">Light</button>
+                  <button type="button" id="themeDarkBtn" class="btn-tool" title="Terminal black">Dark</button>
+                </div>
+
+                <button type="button" id="copyBtn" class="btn-secondary" title="Copy ASCII text to clipboard">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                    <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                  </svg>
+                  <span>Copy</span>
+                </button>
+
+                <button type="button" id="downloadTxtBtn" class="btn-secondary" title="Download ASCII art as text file">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span>.TXT</span>
+                </button>
+
+                <button type="button" id="downloadImgBtn" class="btn-primary-sm" title="Render ASCII art into a PNG image file">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                  </svg>
+                  <span>.PNG Image</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Viewport Screen -->
+            <div class="art-viewport-wrapper">
+              <div id="artViewport" class="art-viewport theme-light">
+                <div class="empty-state" id="emptyState">
+                  <div class="empty-icon">[ &nbsp;*_*&nbsp; ]</div>
+                  <h3>No ASCII Art Generated Yet</h3>
+                  <p>Upload an image on the left, configure options, and hit <strong>Generate</strong> — or click <strong>Try Sample Image</strong> for an instant preview.</p>
+                </div>
+                <div class="loading-state hidden" id="loadingState">
+                  <div class="spinner"></div>
+                  <p>Processing image and calculating 3×3 patterns...</p>
+                </div>
+                <div id="asciiContainer" class="ascii-container hidden">
+                  <pre id="asciiOutput" class="ascii-output"></pre>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <!-- TAB 2: ASCII TO IMAGE (REVERSE) -->
+    <section id="tab-ascii-to-img" class="tab-panel">
+      <div class="panel-layout">
+        
+        <!-- Input Column -->
+        <aside class="controls-column">
+          <div class="card">
+            <h2 class="card-title">ASCII Input</h2>
+            <p class="card-subtitle">Paste your ASCII art text or upload a .txt file</p>
+
+            <div class="form-group">
+              <label for="asciiTextInput">ASCII Characters</label>
+              <textarea id="asciiTextInput" class="ascii-textarea" rows="14" placeholder="Paste ASCII art here...
+  /\_/\  
+ ( o.o ) 
+  > ^ < "></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="file-upload-btn-wrap">
+                <input type="file" id="asciiFileInput" accept=".txt, text/plain">
+                <span class="btn-secondary full-width">Upload .txt File</span>
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label for="renderFormatSelect">Output Format</label>
+              <select id="renderFormatSelect" class="select-input">
+                <option value="png" selected>PNG (.png) - Lossless</option>
+                <option value="jpeg">JPEG (.jpg) - Compressed</option>
+              </select>
+            </div>
+
+            <button type="button" id="renderImageBtn" class="btn-primary full-width">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              Render as Image
+            </button>
+          </div>
+        </aside>
+
+        <!-- Output Column -->
+        <section class="output-column">
+          <div class="card viewer-card">
+            <div class="viewer-header">
+              <h2 class="card-title">Rendered Image Preview</h2>
+              <div class="viewer-toolbar">
+                <a id="downloadRenderedLink" class="btn-primary-sm hidden" download="ascii-art.png">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                  <span>Download Image</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="rendered-image-viewport">
+              <div id="renderEmptyState" class="empty-state">
+                <div class="empty-icon">[ .PNG ]</div>
+                <h3>Image Preview</h3>
+                <p>Paste ASCII art on the left and click <strong>Render as Image</strong> to generate a crisp monochrome bitmap.</p>
+              </div>
+              <div id="renderLoadingState" class="loading-state hidden">
+                <div class="spinner"></div>
+                <p>Rendering bitmap glyphs...</p>
+              </div>
+              <img id="renderedImgResult" class="rendered-result-image hidden" alt="Rendered ASCII Art">
+            </div>
+
+          </div>
+        </section>
+
+      </div>
+    </section>
+
+    <!-- TAB 3: ABOUT & DOCS -->
+    <section id="tab-about" class="tab-panel">
+      <div class="about-container">
+        <div class="card about-card">
+          <h1 class="about-title">About ASCII Art Generator</h1>
+          <p class="about-lead">A high-performance Go service that converts raster images into ASCII art using 3×3 pattern matching and produces high-resolution monochrome images from ASCII text.</p>
+
+          <hr class="divider">
+
+          <div class="about-grid">
+            <div class="about-block">
+              <h3>3×3 Pattern Matching</h3>
+              <p>Unlike standard density ramps that only measure average brightness, our pattern matcher breaks the image into 3×3 pixel grids and measures structural gradients (edges, diagonal slashes, vertical and horizontal bars).</p>
+            </div>
+
+            <div class="about-block">
+              <h3>Aspect Ratio Correction</h3>
+              <p>Monospace terminal characters are roughly twice as tall as they are wide (~0.5 aspect ratio). The engine automatically compensates to keep images distortion-free.</p>
+            </div>
+
+            <div class="about-block">
+              <h3>Reverse Image Rendering</h3>
+              <p>Built with <code>golang.org/x/image/font</code> basicfont bitmap glyphs. Converts any arbitrary ASCII text string into a clean, downloadable PNG or JPEG image.</p>
+            </div>
+
+            <div class="about-block">
+              <h3>Production Ready</h3>
+              <p>Single compiled Go binary with embedded assets, zero external runtime dependencies, sub-50ms execution, and ready for containerized deployment.</p>
+            </div>
+          </div>
+
+          <hr class="divider">
+
+          <h2>REST API Reference</h2>
+          <div class="api-reference">
+            <div class="api-item">
+              <span class="api-method post">POST</span>
+              <span class="api-path">/api/convert</span>
+              <p>Converts an uploaded image to ASCII art.</p>
+              <code>curl -F "image=@photo.jpg" -F "width=120" -F "mode=patterns" http://localhost:8080/api/convert</code>
+            </div>
+
+            <div class="api-item">
+              <span class="api-method post">POST</span>
+              <span class="api-path">/api/ascii-to-image</span>
+              <p>Renders an ASCII text payload into a PNG or JPEG file.</p>
+              <code>curl -X POST -H "Content-Type: application/json" -d '{"ascii":"...","format":"png"}' http://localhost:8080/api/ascii-to-image --output art.png</code>
+            </div>
+
+            <div class="api-item">
+              <span class="api-method get">GET</span>
+              <span class="api-path">/healthz</span>
+              <p>Health check endpoint for Docker, Kubernetes, Cloud Run, Render, and Fly.io.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Notification Toast -->
+  <div id="toast" class="toast hidden">
+    <span id="toastMsg">Action completed</span>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

@@ -12,16 +12,14 @@ The project also supports the reverse workflow: converting an existing ASCII art
 
 ## Features
 
--  Convert images into ASCII art
--  Preserve the image aspect ratio
--  Resize images before conversion
--  Convert images to grayscale
--  Use 3×3 pixel pattern matching
--  Display ASCII art directly in the terminal
--  Save generated ASCII art to a text file
--  Convert ASCII text back into PNG/JPEG
--  Configurable output width
--  Modular Go project structure
+-  **Minimalist Web UI**: Clean white background with high-contrast black navigation bar
+-  **Image to ASCII**: Drag-and-drop upload, adjustable width, 3×3 pattern matching, and density mapping
+-  **Interactive Output Viewport**: Zoom in/out, light paper vs. dark terminal preview, copy to clipboard, and 1-click download as `.txt` or `.png`
+-  **ASCII to Image (Reverse Workflow)**: Convert ASCII text back into PNG or JPEG images
+-  **Self-Contained Go Server**: Embedded HTML/CSS/JS with zero external runtime dependencies
+-  **Production Deployable**: Docker, Docker Compose, Render (`render.yaml`), Fly.io (`fly.toml`), and Cloud Run ready
+-  **CLI & API Support**: Full backward compatibility with the CLI tool plus REST API endpoints
+
 
 ---
 
@@ -333,9 +331,121 @@ The generated image uses a fixed font and renders the ASCII characters onto an i
 
 | Option | Description | Default |
 |--------|-------------|---------|
+| `--serve` | Start the Web UI HTTP server | `false` |
+| `--port` | HTTP server port | `8080` (or `$PORT`) |
 | `--width` | Width used when processing an image | `100` |
 | `--output` | Output file path | Terminal |
 | `--input` | ASCII text file used to generate an image | Not set |
+
+---
+
+# Running the Web UI
+
+Simply run the application without arguments (or with `--serve`):
+
+```bash
+# Start Web UI on http://localhost:8080
+go run .
+
+# Or specify a custom port
+go run . --port 3000
+```
+
+Open your browser and navigate to `http://localhost:8080`.
+
+---
+
+# Deployment Guide
+
+The application compiles into a single static binary and includes production container configurations.
+
+### 1. Deploy with Docker
+
+Build and run the container locally or on any server with Docker:
+
+```bash
+# Build the production Docker image
+docker build -t ascii-art-generator .
+
+# Run the container on port 8080
+docker run -d -p 8080:8080 --name ascii-art ascii-art-generator
+```
+
+Access the UI at `http://localhost:8080`.
+
+### 2. Deploy with Docker Compose
+
+A pre-configured `docker-compose.yml` is included:
+
+```bash
+docker compose up -d
+```
+
+### 3. Deploy to Render (Free Web Service)
+
+1. Push this repository to GitHub or GitLab.
+2. Go to [Render.com](https://render.com) and click **New + > Web Service**.
+3. Select your repository.
+4. Render will automatically detect `render.yaml` or Dockerfile.
+5. Click **Create Web Service**. Your app is live with automatic SSL!
+
+### 4. Deploy to Fly.io
+
+Using the included `fly.toml`:
+
+```bash
+# Install flyctl if not already installed
+curl -L https://fly.io/install.sh | sh
+
+# Launch & deploy
+fly launch
+fly deploy
+```
+
+### 5. Deploy to Google Cloud Run
+
+```bash
+# Build & deploy container in one command
+gcloud run deploy ascii-art \
+  --source . \
+  --platform managed \
+  --region us-central1 \
+  --allow-unauthenticated
+```
+
+### 6. Deploy to Linux VPS (systemd service)
+
+Compile the binary:
+
+```bash
+go build -ldflags="-s -w" -o /usr/local/bin/ascii-art .
+```
+
+Create `/etc/systemd/system/ascii-art.service`:
+
+```ini
+[Unit]
+Description=ASCII Art Web Service
+After=network.target
+
+[Service]
+Type=simple
+User=www-data
+Environment="PORT=8080"
+ExecStart=/usr/local/bin/ascii-art
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Enable and start:
+
+```bash
+sudo systemctl daemon-reload
+sudo systemctl enable --now ascii-art
+```
+
 
 ---
 

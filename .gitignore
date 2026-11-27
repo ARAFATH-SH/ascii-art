@@ -1,0 +1,23 @@
+# Binaries
+/ascii-art
+/bin/
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test and coverage artifacts
+*.test
+*.out
+coverage.html
+
+# Local outputs
+out.png
+out.jpg
+output.txt
+test-output.*
+
+# Environment / OS
+.DS_Store
+.env

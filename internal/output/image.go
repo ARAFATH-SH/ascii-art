@@ -6,6 +6,7 @@ import (
 	"image/color"
 	"image/jpeg"
 	"image/png"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -15,22 +16,22 @@ import (
 	"golang.org/x/image/math/fixed"
 )
 
-func SaveASCIIAsImage(asciiArt, outputPath string) error {
-	asciiArt = strings.TrimRight(asciiArt, "\n")
+// RenderASCII converts an ASCII art string into an *image.RGBA graphic.
+func RenderASCII(asciiArt string) (*image.RGBA, error) {
+	asciiArt = strings.TrimRight(asciiArt, "\r\n")
 
-	if asciiArt == "" {
-		return fmt.Errorf("ASCII art is empty")
+	if strings.TrimSpace(asciiArt) == "" {
+		return nil, fmt.Errorf("ASCII art is empty")
 	}
 
-	lines := strings.Split(asciiArt, "\n")
+	lines := strings.Split(strings.ReplaceAll(asciiArt, "\r\n", "\n"), "\n")
 
 	face := basicfont.Face7x13
-
 	metrics := face.Metrics()
 
 	advance, ok := face.GlyphAdvance('M')
 	if !ok {
-		return fmt.Errorf("failed to determine character width")
+		return nil, fmt.Errorf("failed to determine character width")
 	}
 
 	charWidth := advance.Round()
@@ -40,21 +41,21 @@ func SaveASCIIAsImage(asciiArt, outputPath string) error {
 
 	// Find the longest line.
 	maxWidth := 0
-
 	for _, line := range lines {
 		width := len([]rune(line))
-
 		if width > maxWidth {
 			maxWidth = width
 		}
 	}
 
+	if maxWidth == 0 {
+		maxWidth = 1
+	}
+
 	imageWidth := maxWidth*charWidth + padding*2
 	imageHeight := len(lines)*lineHeight + padding*2
 
-	img := image.NewRGBA(
-		image.Rect(0, 0, imageWidth, imageHeight),
-	)
+	img := image.NewRGBA(image.Rect(0, 0, imageWidth, imageHeight))
 
 	// Fill background with black.
 	for y := 0; y < imageHeight; y++ {
@@ -79,36 +80,38 @@ func SaveASCIIAsImage(asciiArt, outputPath string) error {
 		drawer.DrawString(line)
 	}
 
-	// Determine output format from extension.
-	extension := strings.ToLower(filepath.Ext(outputPath))
+	return img, nil
+}
 
+// EncodeImage writes the given image to an io.Writer in the specified format ("png" or "jpeg"/"jpg").
+func EncodeImage(w io.Writer, img image.Image, format string) error {
+	format = strings.TrimPrefix(strings.ToLower(format), ".")
+	switch format {
+	case "png":
+		return png.Encode(w, img)
+	case "jpg", "jpeg":
+		return jpeg.Encode(w, img, &jpeg.Options{Quality: 95})
+	default:
+		return fmt.Errorf("unsupported image format %q; use png or jpeg", format)
+	}
+}
+
+// SaveASCIIAsImage renders ASCII text and saves it as an image to outputPath.
+func SaveASCIIAsImage(asciiArt, outputPath string) error {
+	img, err := RenderASCII(asciiArt)
+	if err != nil {
+		return err
+	}
+
+	extension := strings.ToLower(filepath.Ext(outputPath))
 	file, err := os.Create(outputPath)
 	if err != nil {
 		return fmt.Errorf("failed to create output file: %w", err)
 	}
-
 	defer file.Close()
 
-	switch extension {
-	case ".png":
-		err := png.Encode(file, img)
-		if err != nil {
-			return fmt.Errorf("failed to encode PNG: %w", err)
-		}
-
-	case ".jpg", ".jpeg":
-		err := jpeg.Encode(file, img, &jpeg.Options{
-			Quality: 95,
-		})
-		if err != nil {
-			return fmt.Errorf("failed to encode JPEG: %w", err)
-		}
-
-	default:
-		return fmt.Errorf(
-			"unsupported image format %q; use .png, .jpg, or .jpeg",
-			extension,
-		)
+	if err := EncodeImage(file, img, extension); err != nil {
+		return err
 	}
 
 	return nil

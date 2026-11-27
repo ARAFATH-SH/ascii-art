@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: ascii-art-generator
+    runtime: docker
+    plan: free
+    region: oregon
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: 8080
